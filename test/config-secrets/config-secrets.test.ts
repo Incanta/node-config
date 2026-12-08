@@ -1,4 +1,4 @@
-import { describe, expect, test } from "@jest/globals";
+import { afterAll, describe, expect, test } from "@jest/globals";
 import Config from "../../src/config";
 import path from "path";
 
@@ -85,13 +85,30 @@ describe("Config with secrets", () => {
   });
 
   describe("with local file", () => {
+    process.env["NODE_CONFIG_TEST_ENV_SECRET"] = "secret|mysecret";
     const config = new Config({
       configDir: path.join(__dirname),
       configEnv: "local",
     });
 
+    afterAll(() => {
+      delete process.env["NODE_CONFIG_TEST_ENV_SECRET"];
+    });
+
     test("reads the secret", async () => {
       expect(await config.getWithSecrets<string>("hello")).toBe("localsecret");
+    });
+
+    test("reads a secret referenced by an env var", async () => {
+      expect(await config.getWithSecrets<string>("fromEnv")).toBe(
+        "localsecret"
+      );
+    });
+
+    test("reads a secret referenced by an env var inside a larger string", async () => {
+      expect(await config.getWithSecrets<string>("fromEnvMixed")).toBe(
+        "prefix-localsecret-suffix"
+      );
     });
   });
 });

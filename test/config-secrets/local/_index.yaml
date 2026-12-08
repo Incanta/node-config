@@ -1,3 +1,6 @@
+from-env: ${env|NODE_CONFIG_TEST_ENV_SECRET}
+from-env-mixed: prefix-${env|NODE_CONFIG_TEST_ENV_SECRET}-suffix
+
 secrets:
   provider: "local"
 

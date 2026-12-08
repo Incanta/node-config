@@ -175,6 +175,19 @@ Relative paths are resolved from the current object's location in the config tre
 
 References are resolved recursively, so a reference can point to another value that itself contains a reference.
 
+### Environment Variable References
+
+Use `${env|VAR_NAME}` to insert the value of `process.env.VAR_NAME`:
+
+```yaml
+# database.yaml
+host: "${env|DB_HOST}"
+url: "postgres://${env|DB_HOST}:${port}/app"
+port: 5432
+```
+
+Environment variable references can be mixed with text and config references, and are read once when the config is loaded. The value is not resolved further for config references, but an environment variable can hold a secret reference (for example `secret|my_secret_name`), which `getWithSecrets` resolves like any other secret, whether the env reference is the whole value or part of a larger string. If a referenced environment variable is not set, it resolves to an empty string.
+
 ## Kebab-Case to camelCase Conversion
 
 By default, kebab-case keys are automatically converted to camelCase. Both forms can be used to access the value:

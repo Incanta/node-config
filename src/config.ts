@@ -386,10 +386,25 @@ export default class Config {
   public normalizeString(value: string, currentPath: string[]): string {
     let result = value;
 
-    const variableRegex = /\$\{[a-zA-Z\-_0-9./]+\}/g;
+    const variableRegex = /\$\{(?:env\|[a-zA-Z_0-9]+|[a-zA-Z\-_0-9./]+)\}/g;
     const regexResult = value.matchAll(variableRegex);
     for (const match of regexResult) {
       const key = match[0].slice(2, match[0].length - 1);
+
+      if (key.startsWith("env|")) {
+        const envKey = key.slice(4);
+        let envValue = process.env[envKey] || "";
+
+        // like config references, wrap embedded secrets in parentheses so
+        // processSecrets can find them inside a larger string; a value that is
+        // only the env reference stays `secret|name` for the whole-value path
+        if (envValue.startsWith("secret|") && match[0] !== value) {
+          envValue = `(${envValue})`;
+        }
+
+        result = result.replace(match[0], () => envValue);
+        continue;
+      }
 
       let keyToFetchValue: string;
       if (key.startsWith(".")) {

@@ -1,0 +1,8 @@
+hello: world
+whole: ${env|NODE_CONFIG_TEST_ENV_REF}
+mixed: prefix-${env|NODE_CONFIG_TEST_ENV_REF}-${hello}
+special: ${env|NODE_CONFIG_TEST_ENV_SPECIAL}
+indirect: ${whole}-indirect
+nested:
+  arr:
+    - ${env|NODE_CONFIG_TEST_ENV_REF}
